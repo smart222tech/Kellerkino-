@@ -102,7 +102,7 @@ internal object TVBrowserUi {
         val host = activity ?: return
         val input = EditText(host).apply {
             hint = "https://example.com"
-            singleLine = true
+            setSingleLine(true)
             setText(browser?.url ?: "")
             selectAll()
         }
@@ -198,7 +198,7 @@ internal object TVBrowserUi {
                     browser?.reload()
                 }
                 1 -> {
-                    val input = EditText(host).apply { hint = "z. B. player.example.com"; singleLine = true }
+                    val input = EditText(host).apply { hint = "z. B. player.example.com"; setSingleLine(true) }
                     AlertDialog.Builder(host).setTitle("Domain-Ausnahme").setView(input)
                         .setPositiveButton("Speichern") { _, _ ->
                             val domain = input.text.toString().trim().lowercase().removePrefix("https://").removePrefix("http://").substringBefore('/')
