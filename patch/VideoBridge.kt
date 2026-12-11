@@ -23,6 +23,10 @@ class VideoBridge(
         if (raw.isBlank() || raw.startsWith("blob:", true) || raw.startsWith("data:", true)) return
         val uri = runCatching { Uri.parse(raw) }.getOrNull() ?: return
         if ((uri.scheme != "https" && uri.scheme != "http") || uri.host.isNullOrBlank()) return
+        // The JavaScript bridge is visible to page frames; accept calls only while the
+        // top-level browser is on Kellerkino, never on arbitrary user-entered websites.
+        val topHost = runCatching { Uri.parse(webView.url.orEmpty()).host?.lowercase() }.getOrNull() ?: return
+        if (topHost != "kellerkino.com" && !topHost.endsWith(".kellerkino.com")) return
 
         val path = uri.path.orEmpty().lowercase()
         val mime = mimeType?.lowercase().orEmpty()
