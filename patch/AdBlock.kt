@@ -23,8 +23,28 @@ internal object AdBlock {
     )
 
     @Volatile private var hosts: Set<String> = builtIn
+    @Volatile private var enabled: Boolean = true
+    @Volatile private var allowed: Set<String> = emptySet()
+
+    fun isEnabled(): Boolean = enabled
+
+    fun setEnabled(context: Context, value: Boolean) {
+        enabled = value
+        context.getSharedPreferences("kellerkino_tv_browser", Context.MODE_PRIVATE)
+            .edit().putBoolean("adblock_enabled", value).apply()
+    }
+
+    fun addAllowedDomain(context: Context, domain: String) {
+        val prefs = context.getSharedPreferences("kellerkino_tv_browser", Context.MODE_PRIVATE)
+        val updated = (allowed + domain.lowercase().trim('.')).toMutableSet()
+        allowed = updated
+        prefs.edit().putStringSet("adblock_allowed_domains", updated).apply()
+    }
 
     fun initialize(context: Context) {
+        val prefs = context.getSharedPreferences("kellerkino_tv_browser", Context.MODE_PRIVATE)
+        enabled = prefs.getBoolean("adblock_enabled", true)
+        allowed = prefs.getStringSet("adblock_allowed_domains", emptySet())?.toSet() ?: emptySet()
         val cache = File(context.filesDir, "kellerkino-adblock-domains.txt")
         if (cache.isFile) {
             runCatching { hosts = builtIn + parse(cache.readLines()) }
@@ -55,7 +75,9 @@ internal object AdBlock {
     }
 
     fun isBlocked(host: String?): Boolean {
+        if (!enabled) return false
         var current = host?.lowercase()?.trim('.') ?: return false
+        if (allowed.any { current == it || current.endsWith(".$it") }) return false
         if (current.isBlank()) return false
         val snapshot = hosts
         while (true) {
