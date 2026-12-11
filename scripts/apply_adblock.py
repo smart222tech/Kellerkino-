@@ -2,19 +2,45 @@
 from pathlib import Path
 import shutil
 import sys
+import re
 
 project = Path(sys.argv[1]).resolve()
 main = project / "app/src/main/java/de/kellerkino/tv/MainActivity.kt"
 source = Path("patch/AdBlock.kt")
+ui_source = Path("patch/TVBrowserUi.kt")
 if not main.is_file():
     raise SystemExit(f"MainActivity.kt not found: {main}")
 if not source.is_file():
     raise SystemExit("patch/AdBlock.kt not found")
 
 text = main.read_text(encoding="utf-8")
+def install_tv_ui():
+    if not ui_source.is_file():
+        raise SystemExit("patch/TVBrowserUi.kt not found")
+    shutil.copy2(ui_source, main.parent / "TVBrowserUi.kt")
+    current = main.read_text(encoding="utf-8")
+    if "TVBrowserUi.attach(this, webView)" not in current:
+        pattern = re.compile(r"(?m)^(\\s*)setContentView\\([^\\n]+\\)\\s*$")
+        matches = list(pattern.finditer(current))
+        if len(matches) != 1:
+            raise SystemExit(f"Expected one setContentView call for TV UI, found {len(matches)}")
+        match = matches[0]
+        indent = match.group(1)
+        current = current[:match.end()] + "\\n" + indent + "TVBrowserUi.attach(this, webView)" + current[match.end():]
+    if "TVBrowserUi.recordPage(url)" not in current:
+        anchor = "            override fun onReceivedError("
+        if current.count(anchor) != 1:
+            raise SystemExit("Could not locate WebViewClient onReceivedError for history tracking")
+        current = current.replace(anchor,
+            "            override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {\\n" +
+            "                TVBrowserUi.recordPage(url)\\n" +
+            "            }\\n\\n" + anchor, 1)
+    main.write_text(current, encoding="utf-8")
+
 if "KELLERKINO_ADBLOCK_PATCH" in text:
-    print("AdBlock patch already applied")
+    print("AdBlock patch already applied; installing TV controls")
     shutil.copy2(source, main.parent / "AdBlock.kt")
+    install_tv_ui()
     raise SystemExit(0)
 
 def replace_once(old, new, label):
