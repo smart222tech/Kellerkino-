@@ -45,6 +45,7 @@ internal object TVBrowserUi {
         if (!television) return
         activity = host
         browser = webView
+        webView.addJavascriptInterface(VideoBridge(host, webView), "KellerkinoPlayer")
         val bar = LinearLayout(host).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -72,6 +73,10 @@ internal object TVBrowserUi {
         scroller.isFocusable = false
         bar.isFocusable = false
         bar.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+    }
+
+    fun onPageFinished(view: WebView) {
+        view.evaluateJavascript(VideoBridge.INSTALL_SCRIPT, null)
     }
 
     fun recordPage(url: String?) {
