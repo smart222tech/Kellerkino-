@@ -1,0 +1,184 @@
+{
+  "name": "PVUL KELLERKINO",
+  "version": "1.0.0",
+  "style": "overlay",
+  "headline": "KELLERKINO",
+  "menu": [
+    {
+      "id": "home",
+      "icon": "home",
+      "label": "Startseite",
+      "focus": true,
+      "data": {
+        "type": "pages",
+        "headline": "Willkommen bei Kellerkino",
+        "template": {
+          "type": "separate",
+          "layout": "0,0,2,3",
+          "icon": "msx-white-soft:movie",
+          "color": "msx-glass"
+        },
+        "items": [
+          {
+            "title": "KELLERKINO",
+            "headline": "Filme und Serien entdecken",
+            "text": "Öffne die Kellerkino-Webseite direkt aus Media Station X.",
+            "icon": "msx-white-soft:play",
+            "action": "link:https://kellerkino.com"
+          },
+          {
+            "title": "Direkt zur Webseite",
+            "headline": "Alle verfügbaren Inhalte",
+            "text": "Der vollständige Katalog, die Suche und die Wiedergabe laufen über Kellerkino.",
+            "icon": "msx-white-soft:link",
+            "action": "link:https://kellerkino.com"
+          }
+        ]
+      }
+    },
+    {
+      "id": "movies",
+      "icon": "movie",
+      "label": "Filme",
+      "data": {
+        "type": "pages",
+        "headline": "Filme",
+        "template": {
+          "type": "separate",
+          "layout": "0,0,2,3",
+          "icon": "msx-white-soft:movie",
+          "color": "msx-glass"
+        },
+        "items": [
+          {
+            "title": "Filme auf Kellerkino",
+            "headline": "Filmkatalog öffnen",
+            "text": "Aktuelle Filmübersicht und verfügbare Titel auf der Webseite.",
+            "icon": "msx-white-soft:play",
+            "action": "link:https://kellerkino.com"
+          }
+        ]
+      }
+    },
+    {
+      "id": "series",
+      "icon": "tv",
+      "label": "Serien",
+      "data": {
+        "type": "pages",
+        "headline": "Serien",
+        "template": {
+          "type": "separate",
+          "layout": "0,0,2,3",
+          "icon": "msx-white-soft:tv",
+          "color": "msx-glass"
+        },
+        "items": [
+          {
+            "title": "Serien auf Kellerkino",
+            "headline": "Serienkatalog öffnen",
+            "text": "Serien, Staffeln und Episoden direkt auf Kellerkino auswählen.",
+            "icon": "msx-white-soft:play",
+            "action": "link:https://kellerkino.com"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anime",
+      "icon": "star",
+      "label": "Anime",
+      "data": {
+        "type": "pages",
+        "headline": "Anime",
+        "template": {
+          "type": "separate",
+          "layout": "0,0,2,3",
+          "icon": "msx-white-soft:star",
+          "color": "msx-glass"
+        },
+        "items": [
+          {
+            "title": "Anime auf Kellerkino",
+            "headline": "Anime-Angebot öffnen",
+            "text": "Verfügbare Anime-Titel auf der Kellerkino-Webseite ansehen.",
+            "icon": "msx-white-soft:play",
+            "action": "link:https://kellerkino.com"
+          }
+        ]
+      }
+    },
+    {
+      "id": "docs",
+      "icon": "info",
+      "label": "Dokumentationen",
+      "data": {
+        "type": "pages",
+        "headline": "Dokumentationen",
+        "template": {
+          "type": "separate",
+          "layout": "0,0,2,3",
+          "icon": "msx-white-soft:info",
+          "color": "msx-glass"
+        },
+        "items": [
+          {
+            "title": "Dokumentationen auf Kellerkino",
+            "headline": "Dokumentationen entdecken",
+            "text": "Öffne die Webseite und wähle verfügbare Dokumentationen aus.",
+            "icon": "msx-white-soft:play",
+            "action": "link:https://kellerkino.com"
+          }
+        ]
+      }
+    },
+    {
+      "id": "search",
+      "icon": "search",
+      "label": "Suche",
+      "data": {
+        "type": "pages",
+        "headline": "Suche",
+        "template": {
+          "type": "separate",
+          "layout": "0,0,2,3",
+          "icon": "msx-white-soft:search",
+          "color": "msx-glass"
+        },
+        "items": [
+          {
+            "title": "Kellerkino-Suche",
+            "headline": "Titel suchen",
+            "text": "Die Suchfunktion der Webseite öffnen und nach Filmen oder Serien suchen.",
+            "icon": "msx-white-soft:search",
+            "action": "link:https://kellerkino.com"
+          }
+        ]
+      }
+    },
+    {
+      "id": "website",
+      "icon": "link",
+      "label": "Kellerkino Webseite",
+      "data": {
+        "type": "pages",
+        "headline": "Kellerkino Webseite",
+        "template": {
+          "type": "separate",
+          "layout": "0,0,2,3",
+          "icon": "msx-white-soft:link",
+          "color": "msx-glass"
+        },
+        "items": [
+          {
+            "title": "Kellerkino.com",
+            "headline": "Direkt öffnen",
+            "text": "Zur vollständigen Kellerkino-Webseite wechseln.",
+            "icon": "msx-white-soft:play",
+            "action": "link:https://kellerkino.com"
+          }
+        ]
+      }
+    }
+  ]
+}
