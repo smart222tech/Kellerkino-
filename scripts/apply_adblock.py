@@ -37,10 +37,56 @@ def install_tv_ui():
             "            }\n\n" + anchor, 1)
     main.write_text(current, encoding="utf-8")
 
+def install_native_player():
+    bridge_source = Path("patch/VideoBridge.kt")
+    player_source = Path("patch/NativePlayerActivity.kt")
+    if not bridge_source.is_file() or not player_source.is_file():
+        raise SystemExit("Native video player source files are missing")
+    shutil.copy2(bridge_source, main.parent / "VideoBridge.kt")
+    shutil.copy2(player_source, main.parent / "NativePlayerActivity.kt")
+
+    current = main.read_text(encoding="utf-8")
+    if "TVBrowserUi.onPageFinished(view)" not in current:
+        anchor = "            override fun onReceivedError("
+        if current.count(anchor) != 1:
+            raise SystemExit("Could not locate WebViewClient onReceivedError for video hook")
+        current = current.replace(anchor,
+            "            override fun onPageFinished(view: WebView, url: String) {\n" +
+            "                TVBrowserUi.onPageFinished(view)\n" +
+            "            }\n\n" + anchor, 1)
+        main.write_text(current, encoding="utf-8")
+
+    gradle_file = project / "app/build.gradle.kts"
+    if not gradle_file.is_file():
+        raise SystemExit(f"app/build.gradle.kts not found: {gradle_file}")
+    gradle_text = gradle_file.read_text(encoding="utf-8")
+    if "androidx.media3:media3-exoplayer" not in gradle_text:
+        dependency_anchor = re.search(r"(?m)^dependencies\s*\{", gradle_text)
+        if not dependency_anchor:
+            raise SystemExit("Could not locate dependencies block in app/build.gradle.kts")
+        insert_at = dependency_anchor.end()
+        gradle_text = (gradle_text[:insert_at] +
+            '\n    implementation("androidx.media3:media3-exoplayer:1.5.1")' +
+            '\n    implementation("androidx.media3:media3-ui:1.5.1")' +
+            gradle_text[insert_at:])
+        gradle_file.write_text(gradle_text, encoding="utf-8")
+
+    manifest = project / "app/src/main/AndroidManifest.xml"
+    if not manifest.is_file():
+        raise SystemExit(f"AndroidManifest.xml not found: {manifest}")
+    manifest_text = manifest.read_text(encoding="utf-8")
+    if ".NativePlayerActivity" not in manifest_text:
+        if manifest_text.count("</application>") != 1:
+            raise SystemExit("Could not locate AndroidManifest application closing tag")
+        manifest_text = manifest_text.replace("</application>",
+            '        <activity android:name=".NativePlayerActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="false" android:screenOrientation="sensorLandscape" />\n    </application>', 1)
+        manifest.write_text(manifest_text, encoding="utf-8")
+
 if "KELLERKINO_ADBLOCK_PATCH" in text:
     print("AdBlock patch already applied; installing TV controls")
     shutil.copy2(source, main.parent / "AdBlock.kt")
     install_tv_ui()
+    install_native_player()
     raise SystemExit(0)
 
 def replace_once(old, new, label):
@@ -201,4 +247,6 @@ replace_once(
 
 main.write_text(text, encoding="utf-8")
 shutil.copy2(source, main.parent / "AdBlock.kt")
-print("Applied Kellerkino AdBlock and same-site popup protection")
+install_tv_ui()
+install_native_player()
+print("Applied Kellerkino AdBlock, TV controls and native Media3 player")
