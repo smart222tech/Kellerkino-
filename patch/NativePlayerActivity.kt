@@ -16,7 +16,7 @@ import androidx.media3.ui.PlayerView
 
 class NativePlayerActivity : Activity() {
     private var player: ExoPlayer? = null
-    private lateinit var playerView: PlayerView
+    private var playerView: PlayerView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,7 +29,7 @@ class NativePlayerActivity : Activity() {
             return
         }
 
-        playerView = PlayerView(this).apply {
+        val view = PlayerView(this).apply {
             useController = true
             controllerAutoShow = true
             resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
@@ -37,7 +37,8 @@ class NativePlayerActivity : Activity() {
             isFocusable = true
             isFocusableInTouchMode = true
         }
-        setContentView(playerView)
+        playerView = view
+        setContentView(view)
 
         val headers = mutableMapOf<String, String>()
         intent.getStringExtra(EXTRA_REFERER)?.takeIf { it.isNotBlank() }?.let {
@@ -63,7 +64,7 @@ class NativePlayerActivity : Activity() {
                 androidx.media3.exoplayer.source.DefaultMediaSourceFactory(dataSourceFactory)
             )
             .build().also { exo ->
-                playerView.player = exo
+                view.player = exo
                 exo.addListener(object : Player.Listener {
                     override fun onPlayerError(error: PlaybackException) {
                         Toast.makeText(this@NativePlayerActivity, "Stream kann nicht abgespielt werden: ${error.errorCodeName}", Toast.LENGTH_LONG).show()
@@ -73,7 +74,7 @@ class NativePlayerActivity : Activity() {
                 exo.prepare()
                 exo.playWhenReady = true
             }
-        playerView.requestFocus()
+        view.requestFocus()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -82,7 +83,8 @@ class NativePlayerActivity : Activity() {
     }
 
     override fun onStop() {
-        playerView.player = null
+        playerView?.player = null
+        playerView = null
         player?.release()
         player = null
         super.onStop()
