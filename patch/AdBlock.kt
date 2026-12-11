@@ -16,9 +16,9 @@ internal object AdBlock {
     private val builtIn = setOf(
         "doubleclick.net", "googlesyndication.com", "googleadservices.com",
         "adservice.google.com", "googletagmanager.com", "popads.net",
-        "popcash.net", " propellerads.com", "exoclick.com", "trafficjunky.com",
+        "popcash.net", "propellerads.com", "exoclick.com", "trafficjunky.com",
         "adsterra.com", "hilltopads.net", "onclickads.net", "onclickalgo.com",
-        "adf.ly", " ouo.io", "shorte.st", "juicyads.com", "plugrush.com",
+        "adf.ly", "ouo.io", "shorte.st", "juicyads.com", "plugrush.com",
         "adskeeper.co.uk", "taboola.com", "outbrain.com", "mgid.com"
     )
 
