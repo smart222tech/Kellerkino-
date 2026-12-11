@@ -20,21 +20,21 @@ def install_tv_ui():
     shutil.copy2(ui_source, main.parent / "TVBrowserUi.kt")
     current = main.read_text(encoding="utf-8")
     if "TVBrowserUi.attach(this, webView)" not in current:
-        pattern = re.compile(r"(?m)^(\\s*)setContentView\\([^\\n]+\\)\\s*$")
+        pattern = re.compile(r"(?m)^(\s*)setContentView\([^\n]+\)\s*$")
         matches = list(pattern.finditer(current))
         if len(matches) != 1:
             raise SystemExit(f"Expected one setContentView call for TV UI, found {len(matches)}")
         match = matches[0]
         indent = match.group(1)
-        current = current[:match.end()] + "\\n" + indent + "TVBrowserUi.attach(this, webView)" + current[match.end():]
+        current = current[:match.end()] + "\n" + indent + "TVBrowserUi.attach(this, webView)" + current[match.end():]
     if "TVBrowserUi.recordPage(url)" not in current:
         anchor = "            override fun onReceivedError("
         if current.count(anchor) != 1:
             raise SystemExit("Could not locate WebViewClient onReceivedError for history tracking")
         current = current.replace(anchor,
-            "            override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {\\n" +
-            "                TVBrowserUi.recordPage(url)\\n" +
-            "            }\\n\\n" + anchor, 1)
+            "            override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {\n" +
+            "                TVBrowserUi.recordPage(url)\n" +
+            "            }\n\n" + anchor, 1)
     main.write_text(current, encoding="utf-8")
 
 if "KELLERKINO_ADBLOCK_PATCH" in text:
