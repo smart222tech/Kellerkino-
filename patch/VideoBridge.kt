@@ -71,6 +71,11 @@ class VideoBridge(
                       /^video\//i.test(type) || /mpegurl|dash\+xml/i.test(type);
                     if (direct && window.KellerkinoPlayer && window.KellerkinoPlayer.play) {
                       window.KellerkinoPlayer.play(src, type, document.title, location.href);
+                    } else if (video.requestFullscreen) {
+                      var request = video.requestFullscreen();
+                      if (request && request.catch) request.catch(function () {});
+                    } else if (video.webkitEnterFullscreen) {
+                      video.webkitEnterFullscreen();
                     }
                   } catch (_) {}
                 }, true);
