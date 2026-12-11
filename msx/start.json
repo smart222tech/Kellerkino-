@@ -1,5 +1,5 @@
 {
   "name": "PVUL KELLERKINO MSX",
   "version": "1.0.0",
-  "parameter": "menu:https://raw.githubusercontent.com/smart222tech/Kellerkino-/main/msx/menu.json"
+  "parameter": "menu:https://smart222tech.github.io/Kellerkino-/msx/menu.json"
 }
