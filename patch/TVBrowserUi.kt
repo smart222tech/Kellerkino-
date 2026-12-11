@@ -15,6 +15,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.WebView
+import android.webkit.WebStorage
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -39,7 +40,7 @@ internal object TVBrowserUi {
     private var fullscreen = false
 
     fun attach(host: Activity, webView: WebView) {
-        val television = host.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION ||
+        val television = (host.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION ||
             host.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
         if (!television) return
         activity = host
@@ -79,10 +80,10 @@ internal object TVBrowserUi {
         val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return
         if (uri.scheme != "http" && uri.scheme != "https") return
         val prefs = host.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val items = prefs.getStringSet(KEY_HISTORY, emptySet())?.toMutableList() ?: mutableListOf()
+        val items = prefs.getString(KEY_HISTORY, "")?.lines()?.filter { it.isNotBlank() }?.toMutableList() ?: mutableListOf()
         items.remove(url)
         items.add(0, url)
-        prefs.edit().putStringSet(KEY_HISTORY, items.take(MAX_HISTORY).toSet()).apply()
+        prefs.edit().putString(KEY_HISTORY, items.take(MAX_HISTORY).joinToString("\n")).apply()
     }
 
     private fun openHome() {
@@ -127,7 +128,7 @@ internal object TVBrowserUi {
     private fun showHistory() {
         val host = activity ?: return
         val prefs = host.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val items = prefs.getStringSet(KEY_HISTORY, emptySet())?.toList()?.sortedDescending() ?: emptyList()
+        val items = prefs.getString(KEY_HISTORY, "")?.lines()?.filter { it.isNotBlank() } ?: emptyList()
         if (items.isEmpty()) {
             toast("Noch kein Verlauf vorhanden")
             return
@@ -155,8 +156,16 @@ internal object TVBrowserUi {
                 0 -> showSettings()
                 1 -> {
                     privateMode = !privateMode
-                    if (privateMode) browser?.clearHistory()
-                    toast(if (privateMode) "Privatmodus aktiv – Verlauf wird nicht gespeichert" else "Privatmodus aus")
+                    if (privateMode) {
+                        browser?.clearHistory()
+                        browser?.clearCache(true)
+                        CookieManager.getInstance().removeAllCookies(null)
+                        WebStorage.getInstance().deleteAllData()
+                        CookieManager.getInstance().setAcceptCookie(false)
+                    } else {
+                        CookieManager.getInstance().setAcceptCookie(true)
+                    }
+                    toast(if (privateMode) "Privatmodus aktiv – Cookies, Website-Daten und Verlauf werden nicht gespeichert" else "Privatmodus aus")
                 }
                 2 -> toggleFullscreen()
                 3 -> browser?.settings?.let { it.textZoom = (it.textZoom + 10).coerceAtMost(180) }
